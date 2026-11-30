@@ -1,0 +1,23 @@
+# Cache de bytecode Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Checkpoints e metadados do Jupyter
+.ipynb_checkpoints/
+
+# Script gerador do notebook: mantido localmente, fora do versionamento
+_build_notebook.py
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Saidas de CSV soltas na raiz (resultados das simulacoes batch)
+/standby_elevator_results.csv
+/elevator_results.csv
+
+# Especificos do SO
+.DS_Store
+Thumbs.db
