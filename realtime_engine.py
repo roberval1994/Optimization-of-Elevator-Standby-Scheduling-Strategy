@@ -127,7 +127,6 @@ class Elevator:
         self.last_active_time = env.now
         self.state = "idle"           # idle | servicing | moving_to_standby
         self.standby_proc = None
-        self.target_standby_floor = None
 
         # metricas
         self.total_floors_traveled = 0.0
@@ -147,7 +146,6 @@ class Elevator:
             if not self.requests and not self.passengers:
                 # ocioso: eventualmente vai para standby (se habilitado)
                 self.state = "idle"
-                self.target_standby_floor = None
                 if self.use_standby:
                     idle_duration = self.env.now - self.last_active_time
                     if idle_duration >= self.config.standby_threshold:
@@ -160,7 +158,6 @@ class Elevator:
             # servindo chamadas
             self.last_active_time = self.env.now
             self.state = "servicing"
-            self.target_standby_floor = None
 
             all_stops = list(set(
                 [p.origin for p in self.requests] +
@@ -193,7 +190,6 @@ class Elevator:
     def _go_to_standby(self, standby_floor):
         """Move para o andar de standby; pode ser interrompido por uma chamada."""
         self.state = "moving_to_standby"
-        self.target_standby_floor = standby_floor
         start_floor = self.current_floor
         travel_start = self.env.now
         self.standby_proc = self.env.process(self.move_to(standby_floor))
@@ -213,7 +209,6 @@ class Elevator:
             self.state = "idle"
         finally:
             self.standby_proc = None
-            self.target_standby_floor = None
 
 
 # --------------------------------------------------------------------------- #
@@ -276,7 +271,7 @@ class ElevatorSystem:
 
         chosen.requests.append(passenger)
 
-    # -- ponto A: andar de standov recalculado a cada necessidade ----------- #
+    # -- ponto A: andar de standby recalculado a cada necessidade ----------- #
     def compute_standby_floor(self, elevator):
         """Combina escore de DEMANDA (chegadas recentes, com decaimento) e
         escore de ENERGIA (proximidade ao andar atual), ponderados por w.
@@ -334,19 +329,9 @@ class ElevatorSystem:
         return compute_total_energy_joules(self.elevators, self.logs, self.config) / 3.6e6
 
     def snapshot(self):
-        """Estado leve para a animacao."""
-        cars = []
-        for e in self.elevators:
-            cars.append({
-                "id": e.id,
-                "floor": e.current_floor,
-                "state": e.state,
-                "load": len(e.passengers),
-                "target_standby": e.target_standby_floor,
-            })
+        """Estado leve (metricas acumuladas) para o painel em tempo real."""
         return {
             "name": self.name,
-            "cars": cars,
             "waiting": self.waiting_count(),
             "avg_wait": self.avg_wait_so_far(),
             "energy_kwh": self.energy_kwh_so_far(),
@@ -438,27 +423,16 @@ class PhaseController:
         self.current_phase = None
         self.log = []                 # (sim_time, phase, params)
 
-    def recent_trips(self, now):
-        trips = []
-        for floor, times in self.system.history.items():
-            for t in times:
-                if now - t <= self.recent_window:
-                    # so sabemos a origem pelo historico; destino nao fica aqui.
-                    # usamos origem==0 como "sobe" e >0 como "nao-terreo";
-                    # para distinguir downpeak usamos os logs recentes abaixo.
-                    trips.append((floor, None))
-        return trips
-
     def _recent_od(self, now):
         """(origin, destination) das chegadas recentes, reconstruido dos logs
-        concluidos + chamadas ainda ativas. SO passado."""
+        concluidos + chamadas ainda ativas. SO passado recente (janela
+        recent_window), para a deteccao de fase continuar online."""
         od = []
         # viagens ja atendidas cuja CHEGADA foi recente
         for r in self.system.logs:
             if now - r["arrival_time"] <= self.recent_window:
                 od.append((r["origin"], r["destination"]))
-        # chamadas ainda esperando (sabemos origem; destino desconhecido ->
-        # tratamos como nao-terreo se origem for terreo, senao desce)
+        # chamadas ainda esperando / a bordo cuja chegada foi recente
         for e in self.system.elevators:
             for p in e.requests:
                 if now - p.arrival_time <= self.recent_window:
@@ -516,7 +490,7 @@ class RealtimeSimulation:
         sim = RealtimeSimulation(df, config)
         while not sim.done:
             sim.step(dt=...)          # avanca o relogio
-            snap = sim.snapshot()     # para desenhar
+            snap = sim.snapshot()     # metricas acumuladas para imprimir
         report = sim.final_report()
     """
 

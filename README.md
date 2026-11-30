@@ -9,6 +9,9 @@ Simulate and compare elevator dispatching strategies, focusing on standby schedu
 improve wait times. Dispatching is **online**: each hall call is assigned using only the
 current state, with no knowledge of future arrivals.
 
+For a full technical walkthrough (algorithms, energy model, day-phase controller, solvers),
+see **[`DOCUMENTACAO.md`](DOCUMENTACAO.md)**.
+
 The repo has two layers:
 
 1. **Batch scripts** (`standby_strategy.py`, `closest_car_algorithm.py`, `THV_algorithm.py`,
@@ -121,6 +124,7 @@ Edit `realtime_simulation.ipynb` directly in Jupyter. A local generator script
 
 | File | Purpose |
 |---|---|
+| `DOCUMENTACAO.md` | Full technical documentation (architecture, algorithms, energy model, solvers) |
 | `realtime_engine.py` | Real-time, stepped, two-system simulation engine + day-phase controller + report |
 | `realtime_simulation.ipynb` | Animated notebook: live comparison + stop button + final report |
 | `standby_strategy.py` | Batch: closest-car + standby scheduling (main method) |
