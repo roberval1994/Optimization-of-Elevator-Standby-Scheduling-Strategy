@@ -52,6 +52,13 @@ def _cell_text(key, is_time, value) -> str:
 
 def write_pdf(sim: Simulation, path: str | Path, instance_name: str = "",
               app_version: str = "") -> Path:
+    # Compatibilidade com OpenSSL em modo FIPS (ambientes corporativos):
+    # neutraliza o erro "usedforsecurity is an invalid keyword for openssl_md5"
+    # que o reportlab dispara ao gerar o PDF. Deve rodar ANTES de importar o
+    # reportlab.
+    from ._hashlib_compat import apply as _apply_md5_compat
+    _apply_md5_compat()
+
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
     from reportlab.lib import colors
