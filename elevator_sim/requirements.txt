@@ -1,0 +1,12 @@
+# Dependencias do pacote elevator_sim
+simpy>=4.0
+numpy>=1.24
+pandas>=2.0
+openpyxl>=3.1      # leitura/escrita de Excel (.xlsx)
+reportlab>=3.6     # relatorio PDF
+
+# Interface grafica (Fase 2) - opcional para uso headless/CLI
+pyside6>=6.5
+
+# Testes
+pytest>=7.0

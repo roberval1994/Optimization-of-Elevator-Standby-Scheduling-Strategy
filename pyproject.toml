@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elevator-sim"
+version = "1.0.0"
+description = "Simulador de elevadores em predios corporativos: gera/carrega instancias, anima politicas lado a lado e gera relatorios."
+readme = "elevator_sim/README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+dependencies = [
+    "simpy>=4.0",
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "openpyxl>=3.1",
+    "reportlab>=3.6",
+]
+
+[project.optional-dependencies]
+ui = ["pyside6>=6.5"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+elevator-sim = "elevator_sim.cli:main"
+
+[project.gui-scripts]
+elevator-sim-ui = "elevator_sim.ui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["elevator_sim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["elevator_sim/tests"]

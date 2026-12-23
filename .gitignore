@@ -6,8 +6,9 @@ __pycache__/
 # Checkpoints e metadados do Jupyter
 .ipynb_checkpoints/
 
-# Script gerador do notebook: mantido localmente, fora do versionamento
+# Scripts geradores de notebook: mantidos localmente, fora do versionamento
 _build_notebook.py
+_build_uppeak_notebook.py
 
 # Ambientes virtuais
 .venv/
@@ -17,7 +18,18 @@ env/
 # Saidas de CSV soltas na raiz (resultados das simulacoes batch)
 /standby_elevator_results.csv
 /elevator_results.csv
+# Relatorios gerados pela CLI/app (artefatos, nao codigo)
+/relatorio.pdf
+/relatorio.csv
+/relatorio_por_fase.csv
+/_demo*.csv
+/_demo*.pdf
+# Entregaveis locais para transferencia (nao versionar por padrao)
+/entrega_itau/
 
 # Especificos do SO
 .DS_Store
 Thumbs.db
+
+# Artigos de referencia (PDFs de terceiros) - nao versionar
+/Artigos/
